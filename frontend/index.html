@@ -1,0 +1,82 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>IMS | Login</title>
+    <link rel="stylesheet" href="assets/css/styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script defer src="assets/js/store.js"></script>
+    <script defer src="assets/js/auth.js"></script>
+    <script defer>
+      window.addEventListener("DOMContentLoaded", () => Auth.initAuth({ mode: "login" }));
+    </script>
+  </head>
+  <body class="auth-only">
+    <main class="auth">
+      <section class="auth-card">
+        <header class="auth-header">
+          <div class="brand">
+            <div class="brand-badge"><img class="brand-logo" src="assets/img/logo.svg" alt="IMS logo" /></div>
+            <div>
+              <h1 class="main-title">Inventory Management System</h1>
+              <p class="subtitle">Welcome</p>
+            </div>
+          </div>
+        </header>
+
+        <div class="panel">
+          <div class="auth-overlay-wrap" aria-label="Sign in / Create account">
+            <div class="auth-overlay-container" id="container">
+              <!-- CREATE ACCOUNT -->
+              <div class="form-container sign-up-container">
+                <form id="signupForm" autocomplete="on">
+                  <h1>Create Account</h1>
+                  <input type="text" id="signupName" placeholder="Name" required />
+                  <input type="email" id="signupEmail" placeholder="Email" required />
+                  <input type="password" id="signupPassword" placeholder="Password" required />
+                  <button class="btn primary" id="createAccountBtn" type="submit">Create Account</button>
+                  <div id="signupStatus" class="status" role="status" aria-live="polite"></div>
+                </form>
+              </div>
+
+              <!-- LOGIN -->
+              <div class="form-container sign-in-container">
+                <form id="loginForm" autocomplete="on">
+                  <h1>Sign In</h1>
+                  <input type="email" id="loginEmail" placeholder="Email" required />
+                  <input type="password" id="loginPassword" placeholder="Password" required />
+                  <button class="btn primary" id="signInBtn" type="submit">Sign In</button>
+                  <div id="loginStatus" class="status" role="status" aria-live="polite"></div>
+                </form>
+              </div>
+
+              <!-- OVERLAY PANEL -->
+              <div class="overlay-container" aria-hidden="true">
+                <div class="overlay">
+                  <div class="overlay-panel overlay-left">
+                    <h1>Welcome Back!</h1>
+                    <p>Login with your account to manage inventory</p>
+                    <button class="btn ghost" id="signIn" type="button">Sign In</button>
+                  </div>
+
+                  <div class="overlay-panel overlay-right">
+                    <h1>New Here?</h1>
+                    <p>Create an account to start managing your inventory</p>
+                    <button class="btn ghost" id="signUp" type="button">Create Account</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

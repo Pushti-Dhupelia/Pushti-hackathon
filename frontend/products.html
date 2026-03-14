@@ -1,0 +1,114 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>IMS | Products</title>
+    <link rel="stylesheet" href="assets/css/styles.css" />
+    <script defer src="assets/js/store.js"></script>
+    <script defer src="assets/js/app.js"></script>
+    <script defer>
+      window.addEventListener("DOMContentLoaded", () => App.init());
+    </script>
+  </head>
+  <body data-page="products">
+    <div class="container">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-badge"><img class="brand-logo" src="assets/img/logo.svg" alt="IMS logo" /></div>
+          <div>
+            <h1>IMS</h1>
+            <p>Inventory UI</p>
+          </div>
+        </div>
+        <nav class="nav" aria-label="Sidebar">
+          <a href="dashboard.html"><span>Dashboard</span> <small>Overview</small></a>
+          <a href="products.html"><span>Products</span> <small>Catalog</small></a>
+          <a href="receipts.html"><span>Receipts</span> <small>Inbound</small></a>
+          <a href="delivery-orders.html"><span>Delivery Orders</span> <small>Outbound</small></a>
+          <a href="internal-transfer.html"><span>Internal Transfer</span> <small>Move stock</small></a>
+          <a href="stock-adjustment.html"><span>Stock Adjustment</span> <small>Corrections</small></a>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="who">
+            <span id="sidebarEmail">-</span>
+            <button id="logoutBtn" class="btn danger" type="button">Logout</button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="title">
+            <h2>Product Management</h2>
+            <p>Add products and view current stock</p>
+          </div>
+          <div class="pill">Signed in as: <strong id="topbarWho">User</strong></div>
+        </header>
+
+        <section class="grid cols-2">
+          <div class="card">
+            <h3>Add Product</h3>
+            <form id="addProductForm">
+              <div class="form-row">
+                <div class="field">
+                  <label for="pSku">SKU</label>
+                  <input id="pSku" type="text" placeholder="SKU-100" required />
+                </div>
+                <div class="field">
+                  <label for="pName">Product Name</label>
+                  <input id="pName" type="text" placeholder="Product name" required />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="pCategory">Category</label>
+                  <input id="pCategory" type="text" placeholder="Grocery / Household" />
+                </div>
+                <div class="field">
+                  <label for="pLocation">Default Location</label>
+                  <input id="pLocation" type="text" placeholder="WH-A" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="pQty">Opening Qty</label>
+                  <input id="pQty" type="number" value="0" min="0" />
+                </div>
+                <div class="field">
+                  <label for="pReorder">Reorder Level</label>
+                  <input id="pReorder" type="number" value="0" min="0" />
+                </div>
+              </div>
+              <div class="actions">
+                <button class="btn primary" type="submit">Add</button>
+                <span class="hint">Stock updates happen through Receipts and Delivery Orders.</span>
+              </div>
+              <div id="productStatus" class="status" role="status" aria-live="polite"></div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Products Table</h3>
+            <p class="hint">Low stock is highlighted.</p>
+            <div class="table-wrap" style="margin-top:10px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>SKU</th>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Location</th>
+                    <th>Qty</th>
+                    <th>Reorder</th>
+                  </tr>
+                </thead>
+                <tbody id="productsTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

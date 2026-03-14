@@ -1,0 +1,107 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>IMS | Delivery Orders</title>
+    <link rel="stylesheet" href="assets/css/styles.css" />
+    <script defer src="assets/js/store.js"></script>
+    <script defer src="assets/js/app.js"></script>
+    <script defer>
+      window.addEventListener("DOMContentLoaded", () => App.init());
+    </script>
+  </head>
+  <body data-page="deliveries">
+    <div class="container">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-badge"><img class="brand-logo" src="assets/img/logo.svg" alt="IMS logo" /></div>
+          <div>
+            <h1>IMS</h1>
+            <p>Inventory UI</p>
+          </div>
+        </div>
+        <nav class="nav" aria-label="Sidebar">
+          <a href="dashboard.html"><span>Dashboard</span> <small>Overview</small></a>
+          <a href="products.html"><span>Products</span> <small>Catalog</small></a>
+          <a href="receipts.html"><span>Receipts</span> <small>Inbound</small></a>
+          <a href="delivery-orders.html"><span>Delivery Orders</span> <small>Outbound</small></a>
+          <a href="internal-transfer.html"><span>Internal Transfer</span> <small>Move stock</small></a>
+          <a href="stock-adjustment.html"><span>Stock Adjustment</span> <small>Corrections</small></a>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="who">
+            <span id="sidebarEmail">-</span>
+            <button id="logoutBtn" class="btn danger" type="button">Logout</button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="title">
+            <h2>Delivery Orders (Outbound)</h2>
+            <p>Create deliveries and decrease inventory</p>
+          </div>
+          <div class="pill">Signed in as: <strong id="topbarWho">User</strong></div>
+        </header>
+
+        <section class="grid cols-2">
+          <div class="card">
+            <h3>New Delivery Order</h3>
+            <form id="deliveryForm">
+              <div class="form-row">
+                <div class="field">
+                  <label for="deliveryDate">Date</label>
+                  <input id="deliveryDate" type="date" />
+                </div>
+                <div class="field">
+                  <label for="deliveryCustomer">Customer</label>
+                  <input id="deliveryCustomer" type="text" placeholder="Customer name" required />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="deliveryProduct">Product</label>
+                  <select id="deliveryProduct"></select>
+                </div>
+                <div class="field">
+                  <label for="deliveryQty">Quantity</label>
+                  <input id="deliveryQty" type="number" min="1" value="1" required />
+                </div>
+              </div>
+              <div class="field">
+                <label for="deliveryAddress">Ship-to Address (optional)</label>
+                <input id="deliveryAddress" type="text" placeholder="Address" />
+              </div>
+              <div class="actions">
+                <button class="btn primary" type="submit">Save Delivery</button>
+                <span class="hint">If stock is not enough, it will block the save.</span>
+              </div>
+              <div id="deliveryStatus" class="status" role="status" aria-live="polite"></div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Delivery Orders Table</h3>
+            <div class="table-wrap" style="margin-top:10px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Customer</th>
+                    <th>SKU</th>
+                    <th>Product</th>
+                    <th>Qty</th>
+                    <th>Address</th>
+                  </tr>
+                </thead>
+                <tbody id="deliveriesTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
