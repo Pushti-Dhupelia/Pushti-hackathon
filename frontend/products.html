@@ -22,16 +22,22 @@
           </div>
         </div>
         <nav class="nav" aria-label="Sidebar">
-          <a href="dashboard.html"><span>Dashboard</span> <small>Overview</small></a>
-          <a href="products.html"><span>Products</span> <small>Catalog</small></a>
-          <a href="receipts.html"><span>Receipts</span> <small>Inbound</small></a>
-          <a href="delivery-orders.html"><span>Delivery Orders</span> <small>Outbound</small></a>
-          <a href="internal-transfer.html"><span>Internal Transfer</span> <small>Move stock</small></a>
-          <a href="stock-adjustment.html"><span>Stock Adjustment</span> <small>Corrections</small></a>
+          <a href="dashboard.html"><span>Dashboard</span></a>
+          <a href="products.html"><span>Products</span></a>
+          <div class="subnav" aria-label="Products sections">
+            <a href="#add" data-tab-link="add">Add Product</a>
+            <a href="#table" data-tab-link="table">Products Table</a>
+          </div>
+          <a href="receipts.html"><span>Receipts</span></a>
+          <a href="delivery-orders.html"><span>Delivery Orders</span></a>
+          <a href="internal-transfer.html"><span>Internal Transfer</span></a>
+          <a href="stock-adjustment.html"><span>Stock Adjustment</span></a>
+          <a href="profile.html"><span>Profile</span></a>
         </nav>
         <div class="sidebar-footer">
           <div class="who">
             <span id="sidebarEmail">-</span>
+            <button id="themeToggle" class="btn ghost" type="button">Light Mode</button>
             <button id="logoutBtn" class="btn danger" type="button">Logout</button>
           </div>
         </div>
@@ -46,68 +52,90 @@
           <div class="pill">Signed in as: <strong id="topbarWho">User</strong></div>
         </header>
 
-        <section class="grid cols-2">
-          <div class="card">
-            <h3>Add Product</h3>
-            <form id="addProductForm">
-              <div class="form-row">
-                <div class="field">
-                  <label for="pSku">SKU</label>
-                  <input id="pSku" type="text" placeholder="SKU-100" required />
-                </div>
-                <div class="field">
-                  <label for="pName">Product Name</label>
-                  <input id="pName" type="text" placeholder="Product name" required />
-                </div>
-              </div>
-              <div class="form-row">
-                <div class="field">
-                  <label for="pCategory">Category</label>
-                  <input id="pCategory" type="text" placeholder="Grocery / Household" />
-                </div>
-                <div class="field">
-                  <label for="pLocation">Default Location</label>
-                  <input id="pLocation" type="text" placeholder="WH-A" />
-                </div>
-              </div>
-              <div class="form-row">
-                <div class="field">
-                  <label for="pQty">Opening Qty</label>
-                  <input id="pQty" type="number" value="0" min="0" />
-                </div>
-                <div class="field">
-                  <label for="pReorder">Reorder Level</label>
-                  <input id="pReorder" type="number" value="0" min="0" />
-                </div>
-              </div>
-              <div class="actions">
-                <button class="btn primary" type="submit">Add</button>
-                <span class="hint">Stock updates happen through Receipts and Delivery Orders.</span>
-              </div>
-              <div id="productStatus" class="status" role="status" aria-live="polite"></div>
-            </form>
+        <section class="tabs" data-tabs>
+          <div class="tab-buttons">
+            <button class="tab-btn active" type="button" data-tab="add">Add Product</button>
+            <button class="tab-btn" type="button" data-tab="table">Products Table</button>
           </div>
 
-          <div class="card">
-            <h3>Products Table</h3>
-            <p class="hint">Low stock is highlighted.</p>
-            <div class="table-wrap" style="margin-top:10px;">
-              <table>
-                <thead>
-                  <tr>
-                    <th>SKU</th>
-                    <th>Name</th>
-                    <th>Category</th>
-                    <th>Location</th>
-                    <th>Qty</th>
-                    <th>Reorder</th>
-                  </tr>
-                </thead>
-                <tbody id="productsTbody"></tbody>
-              </table>
+          <div data-tab-panel="add">
+            <div class="card">
+              <h3>Add Product</h3>
+              <form id="addProductForm">
+                <div class="form-row">
+                  <div class="field">
+                    <label for="pSku">SKU</label>
+                    <input id="pSku" type="text" placeholder="SKU-100" required />
+                  </div>
+                  <div class="field">
+                    <label for="pName">Product Name</label>
+                    <input id="pName" type="text" placeholder="Product name" required />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="pCategory">Category</label>
+                    <input id="pCategory" type="text" placeholder="Grocery / Household" />
+                  </div>
+                <div class="field">
+                  <label for="pLocation">Default Location</label>
+                  <input id="pLocation" type="text" placeholder="WH-A" list="imsLocations" />
+                </div>
+              </div>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="pQty">Opening Qty</label>
+                    <input id="pQty" type="number" value="0" min="0" />
+                  </div>
+                  <div class="field">
+                    <label for="pReorder">Reorder Level</label>
+                    <input id="pReorder" type="number" value="0" min="0" />
+                  </div>
+                </div>
+                <div class="actions">
+                  <button class="btn primary" type="submit">Add</button>
+                  <span class="hint">Stock updates happen through Receipts and Delivery Orders.</span>
+                </div>
+                <div id="productStatus" class="status" role="status" aria-live="polite"></div>
+              </form>
+            </div>
+          </div>
+
+          <div data-tab-panel="table" hidden>
+            <div class="card">
+              <h3>Products Table</h3>
+              <p class="hint">Out of stock is highlighted differently.</p>
+              <form id="productsFilterForm" style="margin-top:10px;">
+                <div class="form-row">
+                  <div class="field">
+                    <label for="productsFilterCategory">Filter by Category</label>
+                    <select id="productsFilterCategory"></select>
+                  </div>
+                  <div class="field">
+                    <label for="productsFilterLocation">Filter by Location</label>
+                    <select id="productsFilterLocation"></select>
+                  </div>
+                </div>
+              </form>
+              <div class="table-wrap" style="margin-top:10px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>SKU</th>
+                      <th>Name</th>
+                      <th>Category</th>
+                      <th>Location</th>
+                      <th>Qty</th>
+                      <th>Reorder</th>
+                    </tr>
+                  </thead>
+                  <tbody id="productsTbody"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </section>
+        <datalist id="imsLocations"></datalist>
       </main>
     </div>
   </body>

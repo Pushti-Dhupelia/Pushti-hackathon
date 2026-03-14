@@ -22,16 +22,22 @@
           </div>
         </div>
         <nav class="nav" aria-label="Sidebar">
-          <a href="dashboard.html"><span>Dashboard</span> <small>Overview</small></a>
-          <a href="products.html"><span>Products</span> <small>Catalog</small></a>
-          <a href="receipts.html"><span>Receipts</span> <small>Inbound</small></a>
-          <a href="delivery-orders.html"><span>Delivery Orders</span> <small>Outbound</small></a>
-          <a href="internal-transfer.html"><span>Internal Transfer</span> <small>Move stock</small></a>
-          <a href="stock-adjustment.html"><span>Stock Adjustment</span> <small>Corrections</small></a>
+          <a href="dashboard.html"><span>Dashboard</span></a>
+          <a href="products.html"><span>Products</span></a>
+          <a href="receipts.html"><span>Receipts</span></a>
+          <a href="delivery-orders.html"><span>Delivery Orders</span></a>
+          <div class="subnav" aria-label="Delivery sections">
+            <a href="#new" data-tab-link="new">New Delivery</a>
+            <a href="#table" data-tab-link="table">Orders Table</a>
+          </div>
+          <a href="internal-transfer.html"><span>Internal Transfer</span></a>
+          <a href="stock-adjustment.html"><span>Stock Adjustment</span></a>
+          <a href="profile.html"><span>Profile</span></a>
         </nav>
         <div class="sidebar-footer">
           <div class="who">
             <span id="sidebarEmail">-</span>
+            <button id="themeToggle" class="btn ghost" type="button">Light Mode</button>
             <button id="logoutBtn" class="btn danger" type="button">Logout</button>
           </div>
         </div>
@@ -46,10 +52,16 @@
           <div class="pill">Signed in as: <strong id="topbarWho">User</strong></div>
         </header>
 
-        <section class="grid cols-2">
-          <div class="card">
-            <h3>New Delivery Order</h3>
-            <form id="deliveryForm">
+        <section class="tabs" data-tabs>
+          <div class="tab-buttons">
+            <button class="tab-btn active" type="button" data-tab="new">New Delivery</button>
+            <button class="tab-btn" type="button" data-tab="table">Delivery Orders Table</button>
+          </div>
+
+          <div data-tab-panel="new">
+            <div class="card">
+              <h3>New Delivery Order</h3>
+              <form id="deliveryForm">
               <div class="form-row">
                 <div class="field">
                   <label for="deliveryDate">Date</label>
@@ -58,6 +70,26 @@
                 <div class="field">
                   <label for="deliveryCustomer">Customer</label>
                   <input id="deliveryCustomer" type="text" placeholder="Customer name" required />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="deliveryScheduledAt">Scheduled Delivery</label>
+                  <input id="deliveryScheduledAt" type="datetime-local" />
+                </div>
+                <div class="field">
+                  <label for="deliveryEtaMinutes">Time Required (minutes)</label>
+                  <input id="deliveryEtaMinutes" type="number" min="0" value="0" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="deliveryStatusSelect">Status</label>
+                  <select id="deliveryStatusSelect"></select>
+                </div>
+                <div class="field">
+                  <label for="deliveryWarehouse">Warehouse / Location</label>
+                  <input id="deliveryWarehouse" type="text" placeholder="WH-A" list="imsLocations" />
                 </div>
               </div>
               <div class="form-row">
@@ -76,31 +108,72 @@
               </div>
               <div class="actions">
                 <button class="btn primary" type="submit">Save Delivery</button>
-                <span class="hint">If stock is not enough, it will block the save.</span>
+                <span class="hint">If Status is Done and stock is not enough, it will block posting.</span>
               </div>
               <div id="deliveryStatus" class="status" role="status" aria-live="polite"></div>
-            </form>
+              </form>
+            </div>
           </div>
 
-          <div class="card">
-            <h3>Delivery Orders Table</h3>
-            <div class="table-wrap" style="margin-top:10px;">
+          <div data-tab-panel="table" hidden>
+            <div class="card">
+              <h3>Delivery Orders Table</h3>
+              <form id="deliveriesFilterForm" style="margin-top:10px;">
+              <div class="form-row">
+                <div class="field">
+                  <label for="deliveriesFilterStatus">Filter by Status</label>
+                  <select id="deliveriesFilterStatus"></select>
+                </div>
+                <div class="field">
+                  <label for="deliveriesFilterWarehouse">Filter by Warehouse</label>
+                  <select id="deliveriesFilterWarehouse"></select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="deliveriesFilterCategory">Filter by Category</label>
+                  <select id="deliveriesFilterCategory"></select>
+                </div>
+                <div class="field"></div>
+              </div>
+              </form>
+              <div class="table-wrap" style="margin-top:10px;">
               <table>
                 <thead>
                   <tr>
                     <th>Date</th>
+                    <th>Scheduled</th>
+                    <th>ETA</th>
+                    <th>Status</th>
                     <th>Customer</th>
+                    <th>Warehouse</th>
                     <th>SKU</th>
                     <th>Product</th>
                     <th>Qty</th>
                     <th>Address</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody id="deliveriesTbody"></tbody>
               </table>
             </div>
           </div>
+          </div>
         </section>
+
+        <dialog id="orderDialog">
+          <div class="card" style="max-width:720px;">
+            <div class="actions" style="justify-content:space-between;">
+              <h3 style="margin:0;">Order Details</h3>
+              <button class="btn ghost" id="orderDialogClose" type="button">Close</button>
+            </div>
+            <div id="orderDialogBody" class="hint" style="margin-top:10px;"></div>
+            <div class="actions" style="margin-top:12px;">
+              <button class="btn primary" id="orderDialogInvoice" type="button">Download Invoice</button>
+            </div>
+          </div>
+        </dialog>
+        <datalist id="imsLocations"></datalist>
       </main>
     </div>
   </body>

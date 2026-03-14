@@ -63,15 +63,41 @@ const Auth = (() => {
     }
   }
 
-  function initAuth() {
+  function parseBoolParam(params, key) {
+    if (!params || !params.has(key)) return false;
+    const v = String(params.get(key) ?? "").toLowerCase();
+    if (v === "") return true;
+    return v === "1" || v === "true" || v === "yes" || v === "on";
+  }
+
+  function createGuestSession() {
+    const id = (window.Store?.uid ? window.Store.uid("guest") : `guest_${Date.now()}`);
+    return { userId: id, email: "guest@ims.local", name: "Guest", guest: true };
+  }
+
+  function loginAsGuest() {
+    const session = createGuestSession();
+    setSession(session);
+    goto("dashboard.html");
+  }
+
+  function initAuth(options = {}) {
     const container = document.getElementById("container");
     if (!container) return;
+
+    const allowGuest = options.allowGuest !== false;
 
     const signUpBtn = document.getElementById("signUp");
     const signInBtn = document.getElementById("signIn");
 
     const createAccountBtn = document.getElementById("createAccountBtn");
     const loginBtn = document.getElementById("signInBtn");
+    const guestBtn = document.getElementById("guestBtn");
+    const forgotBtn = document.getElementById("forgotBtn");
+    const resetWrap = document.getElementById("resetWrap");
+    const sendOtpBtn = document.getElementById("sendOtpBtn");
+    const resetPwBtn = document.getElementById("resetPwBtn");
+    const resetBackBtn = document.getElementById("resetBackBtn");
 
     const overlayRight = document.querySelector(".overlay-right");
     const overlayLeft = document.querySelector(".overlay-left");
@@ -94,15 +120,28 @@ const Auth = (() => {
     }
 
     // Initial mode
+    const urlParams = (() => {
+      try {
+        return new URLSearchParams(window.location.search);
+      } catch {
+        return null;
+      }
+    })();
+
     const urlMode = (() => {
       try {
-        return String(new URLSearchParams(window.location.search).get("mode") || "").toLowerCase();
+        return String(urlParams?.get("mode") || "").toLowerCase();
       } catch {
         return "";
       }
     })();
     if (urlMode === "signup") showSignup();
     else showLogin();
+
+    if (allowGuest && (parseBoolParam(urlParams, "guest") || parseBoolParam(urlParams, "noauth"))) {
+      loginAsGuest();
+      return;
+    }
 
     /* BUTTON EVENTS */
     if (signUpBtn)
@@ -127,6 +166,105 @@ const Auth = (() => {
       loginBtn.addEventListener("click", () => {
         showLogin();
       });
+
+    if (guestBtn && allowGuest) {
+      guestBtn.addEventListener("click", () => loginAsGuest());
+    } else if (guestBtn) {
+      guestBtn.style.display = "none";
+    }
+
+    function setResetOpen(open) {
+      if (!resetWrap) return;
+      const emailEl = document.getElementById("loginEmail");
+      const passwordEl = document.getElementById("loginPassword");
+      const signInEl = document.getElementById("signInBtn");
+      const loginStatus = document.getElementById("loginStatus");
+      const resetStatus = document.getElementById("resetStatus");
+      clearStatus(loginStatus);
+      clearStatus(resetStatus);
+
+      resetWrap.hidden = !open;
+
+      if (emailEl) emailEl.style.display = open ? "none" : "";
+      if (passwordEl) passwordEl.style.display = open ? "none" : "";
+      if (signInEl) signInEl.style.display = open ? "none" : "";
+      if (guestBtn) guestBtn.style.display = open ? "none" : "";
+      if (forgotBtn) forgotBtn.style.display = open ? "none" : "";
+
+      if (open) {
+        const resetEmail = document.getElementById("resetEmail");
+        if (resetEmail && emailEl && !String(resetEmail.value || "").trim()) resetEmail.value = String(emailEl.value || "");
+        resetEmail?.focus?.();
+      } else {
+        emailEl?.focus?.();
+      }
+    }
+
+    if (forgotBtn && resetWrap) {
+      forgotBtn.addEventListener("click", () => setResetOpen(true));
+    }
+    if (resetBackBtn && resetWrap) {
+      resetBackBtn.addEventListener("click", () => setResetOpen(false));
+    }
+
+    if (sendOtpBtn && resetWrap) {
+      sendOtpBtn.addEventListener("click", () => {
+        const email = String(document.getElementById("resetEmail")?.value || "").trim().toLowerCase();
+        const resetStatus = document.getElementById("resetStatus");
+        clearStatus(resetStatus);
+
+        if (!email) {
+          setStatus(resetStatus, "err", "Enter your email.");
+          return;
+        }
+        if (!window.Store?.requestPasswordReset) {
+          setStatus(resetStatus, "err", "Password reset is unavailable (Store not loaded).");
+          return;
+        }
+        const res = window.Store.requestPasswordReset(email);
+        if (!res.ok) {
+          setStatus(resetStatus, "err", res.message || "Failed to send OTP.");
+          return;
+        }
+        // Demo-only: we show OTP on screen because there is no email/SMS backend.
+        setStatus(resetStatus, "ok", `OTP sent (demo): ${res.code} (expires in 5 min)`);
+      });
+    }
+
+    if (resetPwBtn && resetWrap) {
+      resetPwBtn.addEventListener("click", () => {
+        const email = String(document.getElementById("resetEmail")?.value || "").trim().toLowerCase();
+        const otp = String(document.getElementById("resetOtp")?.value || "").trim();
+        const newPassword = String(document.getElementById("resetNewPassword")?.value || "");
+        const resetStatus = document.getElementById("resetStatus");
+        clearStatus(resetStatus);
+
+        if (!email || !otp || !newPassword) {
+          setStatus(resetStatus, "err", "Enter email, OTP, and new password.");
+          return;
+        }
+        if (!window.Store?.resetPasswordWithOtp) {
+          setStatus(resetStatus, "err", "Password reset is unavailable (Store not loaded).");
+          return;
+        }
+        const res = window.Store.resetPasswordWithOtp(email, otp, newPassword);
+        if (!res.ok) {
+          setStatus(resetStatus, "err", res.message || "Failed to reset password.");
+          return;
+        }
+
+        setStatus(resetStatus, "ok", "Password updated. You can sign in now.");
+        const loginEmail = document.getElementById("loginEmail");
+        if (loginEmail) loginEmail.value = email;
+        const loginPw = document.getElementById("loginPassword");
+        if (loginPw) loginPw.value = "";
+        const resetOtp = document.getElementById("resetOtp");
+        const resetNew = document.getElementById("resetNewPassword");
+        if (resetOtp) resetOtp.value = "";
+        if (resetNew) resetNew.value = "";
+        setTimeout(() => setResetOpen(false), 600);
+      });
+    }
 
     /* PANEL CLICK EVENTS */
     if (overlayRight) overlayRight.addEventListener("click", showSignup);
@@ -160,13 +298,20 @@ const Auth = (() => {
       loginForm.addEventListener("submit", (e) => {
         e.preventDefault();
 
+        if (resetWrap && !resetWrap.hidden) return;
+
         const email = String(document.getElementById("loginEmail")?.value || "").trim().toLowerCase();
         const password = String(document.getElementById("loginPassword")?.value || "");
         const status = document.getElementById("loginStatus");
         clearStatus(status);
 
+        // Allow continuing without credentials (guest mode) when both are blank.
+        if (!email && !password) {
+          loginAsGuest();
+          return;
+        }
         if (!email || !password) {
-          setStatus(status, "err", "Please enter email and password.");
+          setStatus(status, "err", "Enter both email and password, or continue as guest.");
           return;
         }
 
@@ -243,4 +388,3 @@ const Auth = (() => {
 
 // Make it available like before
 window.Auth = Auth;
-

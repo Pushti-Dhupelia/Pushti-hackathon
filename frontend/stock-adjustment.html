@@ -22,16 +22,22 @@
           </div>
         </div>
         <nav class="nav" aria-label="Sidebar">
-          <a href="dashboard.html"><span>Dashboard</span> <small>Overview</small></a>
-          <a href="products.html"><span>Products</span> <small>Catalog</small></a>
-          <a href="receipts.html"><span>Receipts</span> <small>Inbound</small></a>
-          <a href="delivery-orders.html"><span>Delivery Orders</span> <small>Outbound</small></a>
-          <a href="internal-transfer.html"><span>Internal Transfer</span> <small>Move stock</small></a>
-          <a href="stock-adjustment.html"><span>Stock Adjustment</span> <small>Corrections</small></a>
+          <a href="dashboard.html"><span>Dashboard</span></a>
+          <a href="products.html"><span>Products</span></a>
+          <a href="receipts.html"><span>Receipts</span></a>
+          <a href="delivery-orders.html"><span>Delivery Orders</span></a>
+          <a href="internal-transfer.html"><span>Internal Transfer</span></a>
+          <a href="stock-adjustment.html"><span>Stock Adjustment</span></a>
+          <div class="subnav" aria-label="Adjustments sections">
+            <a href="#new" data-tab-link="new">New Adjustment</a>
+            <a href="#table" data-tab-link="table">Adjustments Table</a>
+          </div>
+          <a href="profile.html"><span>Profile</span></a>
         </nav>
         <div class="sidebar-footer">
           <div class="who">
             <span id="sidebarEmail">-</span>
+            <button id="themeToggle" class="btn ghost" type="button">Light Mode</button>
             <button id="logoutBtn" class="btn danger" type="button">Logout</button>
           </div>
         </div>
@@ -46,10 +52,16 @@
           <div class="pill">Signed in as: <strong id="topbarWho">User</strong></div>
         </header>
 
-        <section class="grid cols-2">
-          <div class="card">
-            <h3>New Adjustment</h3>
-            <form id="adjustForm">
+        <section class="tabs" data-tabs>
+          <div class="tab-buttons">
+            <button class="tab-btn active" type="button" data-tab="new">New Adjustment</button>
+            <button class="tab-btn" type="button" data-tab="table">Adjustments Table</button>
+          </div>
+
+          <div data-tab-panel="new">
+            <div class="card">
+              <h3>New Adjustment</h3>
+              <form id="adjustForm">
               <div class="form-row">
                 <div class="field">
                   <label for="adjustDate">Date</label>
@@ -78,18 +90,34 @@
                 <button class="btn primary" type="submit">Save Adjustment</button>
               </div>
               <div id="adjustStatus" class="status" role="status" aria-live="polite"></div>
-            </form>
+              </form>
+            </div>
           </div>
 
-          <div class="card">
-            <h3>Adjustments Table</h3>
-            <div class="table-wrap" style="margin-top:10px;">
+          <div data-tab-panel="table" hidden>
+            <div class="card">
+              <h3>Adjustments Table</h3>
+              <form id="adjustmentsFilterForm" style="margin-top:10px;">
+              <div class="form-row">
+                <div class="field">
+                  <label for="adjustmentsFilterCategory">Filter by Category</label>
+                  <select id="adjustmentsFilterCategory"></select>
+                </div>
+                <div class="field">
+                  <label for="adjustmentsFilterLocation">Filter by Location</label>
+                  <select id="adjustmentsFilterLocation"></select>
+                </div>
+              </div>
+              </form>
+              <div class="table-wrap" style="margin-top:10px;">
               <table>
                 <thead>
                   <tr>
                     <th>Date</th>
                     <th>SKU</th>
                     <th>Product</th>
+                    <th>Category</th>
+                    <th>Location</th>
                     <th>Delta</th>
                     <th>Reason</th>
                     <th>Note</th>
@@ -99,7 +127,9 @@
               </table>
             </div>
           </div>
+          </div>
         </section>
+        <datalist id="imsLocations"></datalist>
       </main>
     </div>
   </body>

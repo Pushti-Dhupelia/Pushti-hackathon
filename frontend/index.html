@@ -47,11 +47,27 @@
 
               <!-- LOGIN -->
               <div class="form-container sign-in-container">
-                <form id="loginForm" autocomplete="on">
+                <form id="loginForm" autocomplete="on" novalidate>
                   <h1>Sign In</h1>
-                  <input type="email" id="loginEmail" placeholder="Email" required />
-                  <input type="password" id="loginPassword" placeholder="Password" required />
+                  <input type="email" id="loginEmail" placeholder="Email" />
+                  <input type="password" id="loginPassword" placeholder="Password" />
                   <button class="btn primary" id="signInBtn" type="submit">Sign In</button>
+                  <button class="btn ghost" id="guestBtn" type="button">Continue as Guest</button>
+                  <button class="btn ghost" id="forgotBtn" type="button">Forgot Password?</button>
+                  <div id="resetWrap" hidden>
+                    <p class="hint" style="margin:0;">Reset password with OTP (demo)</p>
+                    <input type="email" id="resetEmail" placeholder="Email" />
+                    <div class="actions">
+                      <button class="btn primary" id="sendOtpBtn" type="button">Send OTP</button>
+                    </div>
+                    <input type="text" id="resetOtp" placeholder="OTP" inputmode="numeric" />
+                    <input type="password" id="resetNewPassword" placeholder="New password" />
+                    <div class="actions">
+                      <button class="btn primary" id="resetPwBtn" type="button">Reset Password</button>
+                      <button class="btn ghost" id="resetBackBtn" type="button">Back to Login</button>
+                    </div>
+                    <div id="resetStatus" class="status" role="status" aria-live="polite"></div>
+                  </div>
                   <div id="loginStatus" class="status" role="status" aria-live="polite"></div>
                 </form>
               </div>

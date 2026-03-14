@@ -22,16 +22,22 @@
           </div>
         </div>
         <nav class="nav" aria-label="Sidebar">
-          <a href="dashboard.html"><span>Dashboard</span> <small>Overview</small></a>
-          <a href="products.html"><span>Products</span> <small>Catalog</small></a>
-          <a href="receipts.html"><span>Receipts</span> <small>Inbound</small></a>
-          <a href="delivery-orders.html"><span>Delivery Orders</span> <small>Outbound</small></a>
-          <a href="internal-transfer.html"><span>Internal Transfer</span> <small>Move stock</small></a>
-          <a href="stock-adjustment.html"><span>Stock Adjustment</span> <small>Corrections</small></a>
+          <a href="dashboard.html"><span>Dashboard</span></a>
+          <a href="products.html"><span>Products</span></a>
+          <a href="receipts.html"><span>Receipts</span></a>
+          <a href="delivery-orders.html"><span>Delivery Orders</span></a>
+          <a href="internal-transfer.html"><span>Internal Transfer</span></a>
+          <div class="subnav" aria-label="Transfers sections">
+            <a href="#new" data-tab-link="new">New Transfer</a>
+            <a href="#table" data-tab-link="table">Transfers Table</a>
+          </div>
+          <a href="stock-adjustment.html"><span>Stock Adjustment</span></a>
+          <a href="profile.html"><span>Profile</span></a>
         </nav>
         <div class="sidebar-footer">
           <div class="who">
             <span id="sidebarEmail">-</span>
+            <button id="themeToggle" class="btn ghost" type="button">Light Mode</button>
             <button id="logoutBtn" class="btn danger" type="button">Logout</button>
           </div>
         </div>
@@ -46,55 +52,90 @@
           <div class="pill">Signed in as: <strong id="topbarWho">User</strong></div>
         </header>
 
-        <section class="grid cols-2">
-          <div class="card">
-            <h3>New Transfer</h3>
-            <p class="hint">This demo records transfers but does not split stock per location yet.</p>
-            <form id="transferForm">
+        <section class="tabs" data-tabs>
+          <div class="tab-buttons">
+            <button class="tab-btn active" type="button" data-tab="new">New Transfer</button>
+            <button class="tab-btn" type="button" data-tab="table">Transfers Table</button>
+          </div>
+
+          <div data-tab-panel="new">
+            <div class="card">
+              <h3>New Transfer</h3>
+              <p class="hint">This demo records transfers but does not split stock per location yet.</p>
+              <form id="transferForm">
               <div class="form-row">
                 <div class="field">
                   <label for="transferDate">Date</label>
                   <input id="transferDate" type="date" />
                 </div>
                 <div class="field">
-                  <label for="transferProduct">Product</label>
-                  <select id="transferProduct"></select>
+                  <label for="transferStatusSelect">Status</label>
+                  <select id="transferStatusSelect"></select>
                 </div>
               </div>
               <div class="form-row">
+                <div class="field">
+                  <label for="transferProduct">Product</label>
+                  <select id="transferProduct"></select>
+                </div>
                 <div class="field">
                   <label for="transferQty">Quantity</label>
                   <input id="transferQty" type="number" min="1" value="1" required />
                 </div>
+              </div>
+              <div class="form-row">
                 <div class="field">
                   <label for="transferFrom">From</label>
-                  <input id="transferFrom" type="text" placeholder="WH-A" required />
+                  <input id="transferFrom" type="text" placeholder="WH-A" list="imsLocations" required />
+                </div>
+                <div class="field">
+                  <label for="transferTo">To</label>
+                  <input id="transferTo" type="text" placeholder="WH-B" list="imsLocations" required />
                 </div>
               </div>
               <div class="form-row">
                 <div class="field">
-                  <label for="transferTo">To</label>
-                  <input id="transferTo" type="text" placeholder="WH-B" required />
-                </div>
-                <div class="field">
                   <label for="transferNote">Note (optional)</label>
                   <input id="transferNote" type="text" placeholder="Comment" />
                 </div>
+                <div class="field"></div>
               </div>
               <div class="actions">
                 <button class="btn primary" type="submit">Save Transfer</button>
               </div>
               <div id="transferStatus" class="status" role="status" aria-live="polite"></div>
-            </form>
+              </form>
+            </div>
           </div>
 
-          <div class="card">
-            <h3>Transfers Table</h3>
-            <div class="table-wrap" style="margin-top:10px;">
+          <div data-tab-panel="table" hidden>
+            <div class="card">
+              <h3>Transfers Table</h3>
+              <form id="transfersFilterForm" style="margin-top:10px;">
+              <div class="form-row">
+                <div class="field">
+                  <label for="transfersFilterStatus">Filter by Status</label>
+                  <select id="transfersFilterStatus"></select>
+                </div>
+                <div class="field">
+                  <label for="transfersFilterLocation">Filter by Location</label>
+                  <select id="transfersFilterLocation"></select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="transfersFilterCategory">Filter by Category</label>
+                  <select id="transfersFilterCategory"></select>
+                </div>
+                <div class="field"></div>
+              </div>
+              </form>
+              <div class="table-wrap" style="margin-top:10px;">
               <table>
                 <thead>
                   <tr>
                     <th>Date</th>
+                    <th>Status</th>
                     <th>SKU</th>
                     <th>Product</th>
                     <th>Qty</th>
@@ -107,7 +148,9 @@
               </table>
             </div>
           </div>
+          </div>
         </section>
+        <datalist id="imsLocations"></datalist>
       </main>
     </div>
   </body>

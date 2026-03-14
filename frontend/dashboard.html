@@ -23,17 +23,26 @@
         </div>
 
         <nav class="nav" aria-label="Sidebar">
-          <a href="dashboard.html"><span>Dashboard</span> <small>Overview</small></a>
-          <a href="products.html"><span>Products</span> <small>Catalog</small></a>
-          <a href="receipts.html"><span>Receipts</span> <small>Inbound</small></a>
-          <a href="delivery-orders.html"><span>Delivery Orders</span> <small>Outbound</small></a>
-          <a href="internal-transfer.html"><span>Internal Transfer</span> <small>Move stock</small></a>
-          <a href="stock-adjustment.html"><span>Stock Adjustment</span> <small>Corrections</small></a>
+          <a href="dashboard.html"><span>Dashboard</span></a>
+          <div class="subnav" aria-label="Dashboard sections">
+            <a href="#overview" data-tab-link="overview">Overview</a>
+            <a href="#activity" data-tab-link="activity">Recent Activity</a>
+            <a href="#alerts" data-tab-link="alerts">Stock Alerts</a>
+            <a href="#pending" data-tab-link="pending">Pending Ops</a>
+            <a href="#next" data-tab-link="next">Next Steps</a>
+          </div>
+          <a href="products.html"><span>Products</span></a>
+          <a href="receipts.html"><span>Receipts</span></a>
+          <a href="delivery-orders.html"><span>Delivery Orders</span></a>
+          <a href="internal-transfer.html"><span>Internal Transfer</span></a>
+          <a href="stock-adjustment.html"><span>Stock Adjustment</span></a>
+          <a href="profile.html"><span>Profile</span></a>
         </nav>
 
         <div class="sidebar-footer">
           <div class="who">
             <span id="sidebarEmail">-</span>
+            <button id="themeToggle" class="btn ghost" type="button">Light Mode</button>
             <button id="logoutBtn" class="btn danger" type="button">Logout</button>
           </div>
         </div>
@@ -48,65 +57,172 @@
           <div class="pill">Signed in as: <strong id="topbarWho">User</strong></div>
         </header>
 
-        <section class="grid cols-4" aria-label="KPIs">
-          <div class="card">
-            <h3>Total Products</h3>
-            <div class="kpi"><strong id="kpiProducts">0</strong><span>items</span></div>
+        <section class="tabs" data-tabs aria-label="Dashboard tabs">
+          <div class="tab-buttons">
+            <button class="tab-btn active" type="button" data-tab="overview">Overview</button>
+            <button class="tab-btn" type="button" data-tab="activity">Recent Activity</button>
+            <button class="tab-btn" type="button" data-tab="alerts">Stock Alerts</button>
+            <button class="tab-btn" type="button" data-tab="pending">Pending Ops</button>
+            <button class="tab-btn" type="button" data-tab="next">Next Steps</button>
           </div>
-          <div class="card">
-            <h3>Total Units In Stock</h3>
-            <div class="kpi"><strong id="kpiTotalQty">0</strong><span>units</span></div>
-          </div>
-          <div class="card">
-            <h3>Low Stock</h3>
-            <div class="kpi"><strong id="kpiLow">0</strong><span>needs reorder</span></div>
-          </div>
-          <div class="card">
-            <h3>Activity</h3>
-            <div class="kpi"><strong id="kpiActivity">0</strong><span>receipts + deliveries</span></div>
-          </div>
-        </section>
 
-        <section class="grid cols-2" aria-label="Dashboard content">
-          <div class="card">
-            <h3>Recent Activity</h3>
-            <p class="hint">Latest receipts and delivery orders</p>
-            <div class="table-wrap" style="margin-top:10px;">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Type</th>
-                    <th>Date</th>
-                    <th>SKU</th>
-                    <th>Product</th>
-                    <th>Qty</th>
-                    <th>Partner</th>
-                  </tr>
-                </thead>
-                <tbody id="activityTbody"></tbody>
-              </table>
+          <div data-tab-panel="overview">
+            <section class="grid cols-4" aria-label="KPIs">
+              <div class="card">
+                <h3>Total Products</h3>
+                <div class="kpi"><strong id="kpiProducts">0</strong><span>items</span></div>
+              </div>
+              <div class="card">
+                <h3>Total Units In Stock</h3>
+                <div class="kpi"><strong id="kpiTotalQty">0</strong><span>units</span></div>
+              </div>
+              <div class="card">
+                <h3>Low Stock</h3>
+                <div class="kpi"><strong id="kpiLow">0</strong><span>needs reorder</span></div>
+              </div>
+              <div class="card">
+                <h3>Activity</h3>
+                <div class="kpi"><strong id="kpiActivity">0</strong><span>receipts + deliveries</span></div>
+              </div>
+            </section>
+
+            <section class="grid cols-4" aria-label="Operational KPIs">
+              <div class="card">
+                <h3>Out of Stock</h3>
+                <div class="kpi"><strong id="kpiOut">0</strong><span>items</span></div>
+              </div>
+              <div class="card">
+                <h3>Pending Receipts</h3>
+                <div class="kpi"><strong id="kpiPendingReceipts">0</strong><span>open</span></div>
+              </div>
+              <div class="card">
+                <h3>Pending Deliveries</h3>
+                <div class="kpi"><strong id="kpiPendingDeliveries">0</strong><span>open</span></div>
+              </div>
+              <div class="card">
+                <h3>Scheduled Transfers</h3>
+                <div class="kpi"><strong id="kpiPendingTransfers">0</strong><span>open</span></div>
+              </div>
+            </section>
+          </div>
+
+          <div data-tab-panel="activity" hidden>
+            <div class="card">
+              <h3>Recent Activity</h3>
+              <p class="hint">Latest receipts and delivery orders</p>
+              <div class="table-wrap" style="margin-top:10px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Type</th>
+                      <th>Date</th>
+                      <th>SKU</th>
+                      <th>Product</th>
+                      <th>Qty</th>
+                      <th>Partner</th>
+                    </tr>
+                  </thead>
+                  <tbody id="activityTbody"></tbody>
+                </table>
+              </div>
             </div>
           </div>
 
-          <div class="card">
-            <h3>Next Steps</h3>
-            <p class="hint">A few things you can do from here</p>
-            <div class="grid" style="margin-top:10px;">
-              <a class="card" href="products.html">
-                <h3>1) Add Products</h3>
-                <p class="hint">Create your catalog with SKU, stock, reorder levels.</p>
-              </a>
-              <a class="card" href="receipts.html">
-                <h3>2) Receive Stock</h3>
-                <p class="hint">Record receipts and automatically increase inventory.</p>
-              </a>
-              <a class="card" href="delivery-orders.html">
-                <h3>3) Ship Orders</h3>
-                <p class="hint">Create delivery orders and decrease inventory.</p>
-              </a>
+          <div data-tab-panel="alerts" hidden>
+            <div class="card stock-full">
+              <h3>Stock</h3>
+              <div class="legend" aria-label="Stock legend" style="margin-top:6px;">
+                <span class="legend-item"><span class="dot ok" aria-hidden="true"></span>Available</span>
+                <span class="legend-item"><span class="dot warn" aria-hidden="true"></span>Low stock</span>
+                <span class="legend-item"><span class="dot out" aria-hidden="true"></span>Out of stock</span>
+              </div>
+              <form id="dashAlertsFilterForm" style="margin-top:10px;">
+                <div class="form-row">
+                  <div class="field">
+                    <label for="dashFilterCategory">Filter by Category</label>
+                    <select id="dashFilterCategory"></select>
+                  </div>
+                  <div class="field">
+                    <label for="dashFilterLocation">Filter by Location</label>
+                    <select id="dashFilterLocation"></select>
+                  </div>
+                </div>
+              </form>
+              <div class="table-wrap" style="margin-top:10px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>SKU</th>
+                      <th>Product</th>
+                      <th>Category</th>
+                      <th>Location</th>
+                      <th>Qty</th>
+                      <th>Reorder</th>
+                    </tr>
+                  </thead>
+                  <tbody id="alertsTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div data-tab-panel="pending" hidden>
+            <div class="card">
+              <h3>Pending Operations</h3>
+              <p class="hint">Deliveries show Scheduled time and ETA in the Date column.</p>
+              <form id="dashPendingFilterForm" style="margin-top:10px;">
+                <div class="form-row">
+                  <div class="field">
+                    <label for="dashFilterStatus">Filter by Status</label>
+                    <select id="dashFilterStatus"></select>
+                  </div>
+                  <div class="field">
+                    <label for="dashFilterOpLocation">Filter by Location</label>
+                    <select id="dashFilterOpLocation"></select>
+                  </div>
+                </div>
+              </form>
+              <div class="table-wrap" style="margin-top:10px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Type</th>
+                      <th>Date</th>
+                      <th>Status</th>
+                      <th>SKU</th>
+                      <th>Product</th>
+                      <th>Qty</th>
+                      <th>Location</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pendingTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div data-tab-panel="next" hidden>
+            <div class="card">
+              <h3>Next Steps</h3>
+              <p class="hint">A few things you can do from here</p>
+              <div class="grid" style="margin-top:10px;">
+                <a class="card" href="products.html">
+                  <h3>1) Add Products</h3>
+                  <p class="hint">Create your catalog with SKU, stock, reorder levels.</p>
+                </a>
+                <a class="card" href="receipts.html">
+                  <h3>2) Receive Stock</h3>
+                  <p class="hint">Record receipts and automatically increase inventory.</p>
+                </a>
+                <a class="card" href="delivery-orders.html">
+                  <h3>3) Ship Orders</h3>
+                  <p class="hint">Create delivery orders and decrease inventory.</p>
+                </a>
+              </div>
             </div>
           </div>
         </section>
+        <datalist id="imsLocations"></datalist>
       </main>
     </div>
   </body>
