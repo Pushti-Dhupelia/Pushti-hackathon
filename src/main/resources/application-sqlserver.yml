@@ -1,0 +1,34 @@
+spring:
+  datasource:
+    # SQL Server (SSMS). Requires a SQL Login (mixed-mode auth) unless you configure Integrated Security.
+    url: ${DB_URL:jdbc:sqlserver://localhost:1433;databaseName=pushti_inventory;encrypt=true;trustServerCertificate=true}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:YourStrong!Passw0rd}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.SQLServerDialect
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+app:
+  password-reset:
+    otp:
+      ttl-seconds: ${OTP_TTL_SECONDS:300}
+      digits: ${OTP_DIGITS:6}
+      secret: ${OTP_SECRET:${JWT_SECRET:change-me-in-env-please-change-me-please-change-me}}
+
+logging:
+  level:
+    org.hibernate.tool.schema: info

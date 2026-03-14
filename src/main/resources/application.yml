@@ -1,0 +1,40 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/pushti_inventory?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change-me-in-env-please-change-me-please-change-me}
+    expiration-minutes: ${JWT_EXP_MIN:120}
+  password-reset:
+    otp:
+      ttl-seconds: ${OTP_TTL_SECONDS:300}
+      digits: ${OTP_DIGITS:6}
+      secret: ${OTP_SECRET:${JWT_SECRET:change-me-in-env-please-change-me-please-change-me}}
+
+logging:
+  level:
+    org.hibernate.SQL: ${HIBERNATE_SQL_LOG:warn}
